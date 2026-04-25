@@ -1,157 +1,128 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Models\M_Task;
 
 class Task extends BaseController
 {
+    protected $taskModel;
+
+    public function __construct()
+    {
+        // Inisialisasi Model Tugas
+        $this->taskModel = new M_Task();
+    }
+
+    // 1. Menampilkan Daftar Tugas
     public function index()
     {
-        $taskModel = new M_Task();
-        $user_id = session()->get('user_id');
-        if (!$user_id) {
-            // Guest: tampilkan data dummy
-            $tasks = [
-                [
-                    'task_id' => 'TASK001',
-                    'title' => 'Contoh Tugas 1',
-                    'category' => 'Belajar',
-                    'priority' => 'high',
-                    'deadline' => date('Y-m-d H:i:s', strtotime('+1 days')),
-                    'created_at' => date('Y-m-d H:i:s', strtotime('-1 days'))
-                ],
-                [
-                    'task_id' => 'TASK002',
-                    'title' => 'Contoh Tugas 2',
-                    'category' => 'Kerja',
-                    'priority' => 'medium',
-                    'deadline' => date('Y-m-d H:i:s', strtotime('+2 days')),
-                    'created_at' => date('Y-m-d H:i:s', strtotime('-2 days'))
-                ]
-            ];
-            $pager = null;
-        } else {
-            $tasks = $taskModel->getTasksByUserPaginated($user_id, 10);
-            $pager = $taskModel->pager;
-        }
-        return view('Backend/Task/list', ['tasks' => $tasks, 'pager' => $pager]);
+        $userId = session()->get('user_id');
+        if (!$userId) return redirect()->to('/auth/login');
+
+        $data = [
+            'tasks' => $this->taskModel->where('user_id', $userId)
+                                       ->orderBy('completed', 'ASC') // Tugas belum selesai di atas
+                                       ->orderBy('created_at', 'DESC')
+                                       ->findAll()
+        ];
+
+        return view('Backend/Task/list', $data);
     }
 
+    // 2. Form Tambah Tugas
     public function create()
     {
-        if (!session()->get('user_id')) {
-            return redirect()->to('/auth/login');
-        }
-        return view('Backend/Task/form');
+        if (!session()->get('user_id')) return redirect()->to('/auth/login');
+        
+        $data = [
+            'title' => 'Tambah Tugas Baru'
+        ];
+        return view('Backend/Task/form', $data);
     }
 
+    // 3. Simpan Tugas Baru
     public function store()
     {
-        if (!session()->get('user_id')) {
-            return redirect()->to('/auth/login');
-        }
-        
-        try {
-            $taskModel = new M_Task();
-            $data = [
-                'task_id' => $taskModel->generateTaskId(),
-                'user_id' => session()->get('user_id'),
-                'title' => $this->request->getPost('title'),
-                'category' => $this->request->getPost('category'),
-                'priority' => $this->request->getPost('priority'),
-                'deadline' => $this->request->getPost('deadline'),
-                'created_at' => date('Y-m-d H:i:s')
-            ];
-            
-            $taskModel->insert($data);
-            return redirect()->to('/task')->with('success', 'Tugas berhasil ditambahkan!');
-        } catch (\Exception $e) {
-            return redirect()->to('/task/create')->with('error', 'Gagal menambahkan tugas: ' . $e->getMessage());
-        }
+        $userId = session()->get('user_id');
+        if (!$userId) return redirect()->to('/auth/login');
+
+        $id = $this->taskModel->generateTaskId();
+
+        $this->taskModel->insert([
+            'task_id'     => $id,
+            'user_id'     => $userId,
+            'title'       => $this->request->getPost('title'),
+            'description' => $this->request->getPost('description'),
+            'category'    => $this->request->getPost('category'),
+            'priority'    => $this->request->getPost('priority'),
+            'deadline'    => $this->request->getPost('deadline'),
+            'completed'   => 0
+        ]);
+
+        return redirect()->to('/task')->with('success', 'Tugas baru berhasil ditambahkan!');
     }
 
+    // 4. Form Edit Tugas
     public function edit($id)
     {
-        if (!session()->get('user_id')) {
-            return redirect()->to('/auth/login');
-        }
-        $taskModel = new M_Task();
-        $task = $taskModel->where('task_id', $id)->first();
+        $userId = session()->get('user_id');
+        $task = $this->taskModel->where(['task_id' => $id, 'user_id' => $userId])->first();
+
         if (!$task) {
-            return redirect()->to('/task')->with('error', 'Tugas tidak ditemukan');
+            return redirect()->to('/task')->with('error', 'Tugas tidak ditemukan.');
         }
-        return view('Backend/Task/form', ['task' => $task]);
+
+        $data = [
+            'title' => 'Edit Tugas',
+            'task'  => $task
+        ];
+        return view('Backend/Task/form', $data);
     }
 
+    // 5. Update Data Tugas
     public function update($id)
     {
-        if (!session()->get('user_id')) {
-            return redirect()->to('/auth/login');
-        }
+        $userId = session()->get('user_id');
         
-        try {
-            $taskModel = new M_Task();
-            $data = [
-                'title' => $this->request->getPost('title'),
-                'category' => $this->request->getPost('category'),
-                'priority' => $this->request->getPost('priority'),
-                'deadline' => $this->request->getPost('deadline')
-            ];
-            $taskModel->where('task_id', $id)->set($data)->update();
-            return redirect()->to('/task')->with('success', 'Tugas berhasil diperbarui!');
-        } catch (\Exception $e) {
-            return redirect()->to('/task/edit/' . $id)->with('error', 'Gagal memperbarui tugas: ' . $e->getMessage());
-        }
+        $dataUpdate = [
+            'title'       => $this->request->getPost('title'),
+            'description' => $this->request->getPost('description'),
+            'category'    => $this->request->getPost('category'),
+            'priority'    => $this->request->getPost('priority'),
+            'deadline'    => $this->request->getPost('deadline'),
+        ];
+
+        $this->taskModel->where(['task_id' => $id, 'user_id' => $userId])
+                        ->set($dataUpdate)
+                        ->update();
+
+        return redirect()->to('/task')->with('success', 'Tugas berhasil diperbarui!');
     }
 
-    public function delete($id = null)
+    // 6. Hapus Tugas
+    public function delete($id)
     {
-        if (!session()->get('user_id') || empty($id)) {
-            return redirect()->to('/task');
-        }
-        
-        try {
-            $taskModel = new M_Task();
-            $task = $taskModel->where('task_id', $id)->first();
-            
-            if (!$task) {
-                return redirect()->to('/task')->with('error', 'Tugas tidak ditemukan');
-            }
-            
-            $taskModel->where('task_id', $id)->delete();
-            return redirect()->to('/task')->with('success', 'Tugas berhasil dihapus!');
-        } catch (\Exception $e) {
-            return redirect()->to('/task')->with('error', 'Gagal menghapus tugas: ' . $e->getMessage());
-        }
+        $userId = session()->get('user_id');
+        $this->taskModel->where(['task_id' => $id, 'user_id' => $userId])->delete();
+
+        return redirect()->to('/task')->with('success', 'Tugas telah dihapus.');
     }
 
-    public function complete($id = null)
+    // 7. Toggle Selesai/Belum Selesai (Fitur Cepat)
+    public function toggle($id)
     {
-        if (!session()->get('user_id') || empty($id)) {
-            return redirect()->to('/task');
-        }
-        
-        try {
-            $taskModel = new M_Task();
-            $taskModel->where('task_id', $id)->set(['completed' => 1])->update();
-            return redirect()->to('/task')->with('success', 'Tugas berhasil ditandai selesai!');
-        } catch (\Exception $e) {
-            return redirect()->to('/task')->with('error', 'Gagal menandai tugas selesai: ' . $e->getMessage());
-        }
-    }
+        $userId = session()->get('user_id');
+        $task = $this->taskModel->where(['task_id' => $id, 'user_id' => $userId])->first();
 
-    public function uncomplete($id = null)
-    {
-        if (!session()->get('user_id') || empty($id)) {
-            return redirect()->to('/task');
+        if ($task) {
+            $newStatus = $task['completed'] ? 0 : 1;
+            $this->taskModel->update($id, [
+                'completed'    => $newStatus,
+                'completed_at' => $newStatus ? date('Y-m-d H:i:s') : null
+            ]);
         }
-        
-        try {
-            $taskModel = new M_Task();
-            $taskModel->where('task_id', $id)->set(['completed' => 0])->update();
-            return redirect()->to('/task')->with('success', 'Tugas berhasil ditandai pending!');
-        } catch (\Exception $e) {
-            return redirect()->to('/task')->with('error', 'Gagal menandai tugas pending: ' . $e->getMessage());
-        }
+
+        return redirect()->to('/task');
     }
-} 
+}

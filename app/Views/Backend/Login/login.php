@@ -64,7 +64,7 @@ document.body.classList.add('login-bg');
         </form>
         <br>
         <div class="mt-3 text-center">
-            <a href="<?= base_url('auth/register') ?>">Belum punya akun? <b>Daftar</b></a>
+            <a href="<?= base_url('auth/register') ?>">Belum punya akun? <b>Register</b></a>
         </div>
     </div>
 </div>

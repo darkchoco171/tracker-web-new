@@ -29,8 +29,26 @@
         <li><a href="<?= base_url('timer'); ?>"><i class="bi bi-stopwatch"></i> Timer</a></li>
         
         <li role="presentation" class="divider"></li>
-        <li><a href="<?= base_url('profile'); ?>"><i class="bi bi-person"></i> Profile</a></li>
-        <li><a href="<?= base_url('auth/logout'); ?>"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+        
+        <?php if (session()->get('user_id')): ?>
+            <li><a href="<?= base_url('profile'); ?>"><i class="bi bi-person"></i> Profile</a></li>
+            <li>
+                <a href="<?= base_url('auth/logout'); ?>" style="color: #ff6b6b; font-weight: bold;">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </li>
+        <?php else: ?>
+            <li>
+                <a href="<?= base_url('auth/login'); ?>" style="color: #2ecc71; font-weight: bold;">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            </li>
+            <li>
+                <a href="<?= base_url('auth/register'); ?>">
+                    <i class="bi bi-person-plus"></i> Register
+                </a>
+            </li>
+        <?php endif; ?>
     </ul>
     <div class="attribution">Template by <a href="http://www.medialoot.com/item/lumino-admin-bootstrap-template/">Medialoot</a></div>
 </div><!--/.sidebar-->

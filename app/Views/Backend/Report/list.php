@@ -1,49 +1,73 @@
 <?= view('Backend/Template/header') ?>
 <?= view('Backend/Template/sidebar') ?>
+
 <div class="col-sm-9 col-sm-offset-3 col-lg-10 col-lg-offset-2 main">
+    <div class="row">
+        <ol class="breadcrumb">
+            <li><a href="<?= base_url('dashboard-index') ?>"><i class="bi bi-house"></i></a></li>
+            <li class="active">Laporan Produktivitas</li>
+        </ol>
+    </div>
+
     <div class="container-fluid py-4">
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h2 class="card-title mb-4"><i class="bi bi-clipboard-data"></i> Daftar Report</h2>
-                        <a href="/report/create" class="btn btn-primary mb-3<?php if (!session('user_id')) echo ' btn-guest-login'; ?>"><i class="bi bi-plus-circle"></i> Generate Report</a>
-                        <hr>
-                        <div class="row">
-                            <?php if (!empty($reports)): foreach ($reports as $r): ?>
+                <div class="card shadow-sm border-0" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="m-0 fw-bold"><i class="bi bi-clipboard-data text-primary"></i> Daftar Laporan</h2>
+                            <a href="<?= base_url('report/create') ?>" class="btn btn-primary rounded-pill px-4">
+                                <i class="bi bi-plus-lg"></i> Generate Laporan
+                            </a>
+                        </div>
+
+                        <?php if (session()->getFlashdata('success')): ?>
+                            <div class="alert alert-success border-0 shadow-sm mb-4"><?= session()->getFlashdata('success') ?></div>
+                        <?php endif; ?>
+
+                        <hr class="my-4" style="opacity: 0.1;">
+
+                        <div class="row g-4">
+                            <?php if (empty($reports)): ?>
+                                <div class="col-12 text-center py-5">
+                                    <img src="Assets/img/report.png" width="100" style="opacity: 0.5;">
+                                    <h4 class="text-muted mt-3">Belum ada laporan untuk saat ini.</h4>
+                                    <p class="text-secondary">Mulai pantau produktivitas dengan membuat laporan baru!</p>
+                                </div>
+                            <?php else: foreach ($reports as $r): ?>
                                 <div class="col-md-6 col-lg-4">
-                                    <div class="report-card mb-3">
-                                        <div class="report-title mb-1">
-                                            <strong><?= esc($r['title'] ?? ('Report ' . ($r['report_id'] ?? ''))) ?></strong>
+                                    <div class="task-card h-100 p-4 border rounded-4 shadow-sm position-relative">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <span class="badge rounded-pill bg-info">
+                                                <?= esc($r['report_type'] ?? 'General') ?>
+                                            </span>
+                                            <span class="text-muted small">#<?= $r['report_id'] ?></span>
                                         </div>
-                                        <div class="report-meta">Periode: <?= esc($r['period']) ?></div>
-                                        <div class="report-meta">Jenis: <?= esc($r['report_type'] ?? 'task_history') ?></div>
-                                        <div class="report-meta">File: <b><?= esc($r['file_name'] ?? ('report_' . ($r['report_id'] ?? ''))) ?></b></div>
-                                        <div class="report-meta">Dibuat: <b><?= date('d/m/Y H:i', strtotime($r['created_at'])) ?></b></div>
-                                        <?php if (session('user_id')): ?>
-                                        <div class="report-actions mt-3">
-                                            <div class="btn-group-vertical w-100" role="group">
-                                                <div class="btn-group mb-1" role="group">
-                                                    <a href="/report/download-pdf/<?= $r['report_id'] ?? 0 ?>" class="btn btn-sm btn-danger w-100" title="Download PDF">
-                                                        <i class="bi bi-file-pdf"></i> Download PDF
-                                                    </a>
-                                                </div>
-                                                <div class="btn-group" role="group">
-                                                    <a href="/report/edit/<?= $r['report_id'] ?? 0 ?>" class="btn btn-sm btn-warning" title="Edit">
-                                                        <i class="bi bi-pencil-square"></i> Edit
-                                                    </a>
-                                                    <a href="/report/delete/<?= $r['report_id'] ?? 0 ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus report?')" title="Hapus">
-                                                        <i class="bi bi-trash"></i> Hapus
-                                                    </a>
-                                                </div>
+
+                                        <h4 class="fw-bold mb-2 text-dark"><?= esc($r['title']) ?></h4>
+                                        <p class="text-secondary small mb-3">Periode: <?= esc($r['period']) ?></p>
+
+                                        <div class="task-info mb-4">
+                                            <div class="mb-1 text-muted small"><i class="bi bi-file-earmark-pdf me-2"></i> <?= esc($r['file_name']) ?></div>
+                                            <div class="text-muted small"><i class="bi bi-calendar-check me-2"></i> Dibuat: <?= date('d M Y', strtotime($r['created_at'])) ?></div>
+                                        </div>
+
+                                        <div class="d-flex flex-column gap-2 pt-3 border-top">
+                                            <a href="<?= base_url('report/view/' . $r['report_id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill w-100">
+                                                <i class="bi bi-eye me-1"></i> Lihat Detail
+                                            </a>
+                                            <div class="d-flex gap-2">
+                                                <a href="<?= base_url('report/download-pdf/' . $r['report_id']) ?>" class="btn btn-sm btn-danger flex-grow-1 rounded-pill">
+                                                    <i class="bi bi-download me-1"></i> PDF
+                                                </a>
+                                                <a href="<?= base_url('report/delete/' . $r['report_id']) ?>" class="btn btn-sm btn-light rounded-circle shadow-sm" onclick="return confirm('Hapus laporan ini?')">
+                                                    <i class="bi bi-trash text-danger"></i>
+                                                </a>
                                             </div>
                                         </div>
-                                        <?php endif; ?>
                                     </div>
                                 </div>
-                            <?php endforeach; else: ?>
-                                <div class="col-12 text-center text-muted">Belum ada report.</div>
-                            <?php endif; ?>
+                            <?php endforeach; endif; ?>
                         </div>
                     </div>
                 </div>
@@ -51,51 +75,11 @@
         </div>
     </div>
 </div>
+
 <style>
-.report-card {
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 15px;
-    background: #fff;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: box-shadow 0.3s ease;
-}
-
-.report-card:hover {
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-}
-
-.report-title {
-    font-size: 16px;
-    color: #333;
-    margin-bottom: 8px;
-}
-
-.report-meta {
-    font-size: 12px;
-    color: #666;
-    margin-bottom: 4px;
-}
-
-.report-actions .btn-group {
-    width: 100%;
-}
-
-.report-actions .btn {
-    flex: 1;
-    font-size: 11px;
-    padding: 4px 8px;
-}
+    .task-card { background: #ffffff; transition: all 0.3s ease; border: 1px solid #f0f0f0 !important; }
+    .task-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important; border-color: #0d6efd !important; }
+    .rounded-4 { border-radius: 1.25rem !important; }
 </style>
-<script>
-$(document).ready(function() {
-    $('#reportTable').DataTable();
-    <?php if (!session('user_id')): ?>
-    $('.btn-guest-login').click(function(e) {
-        e.preventDefault();
-        window.location.href = '/auth/login';
-    });
-    <?php endif; ?>
-});
-</script>
-<?= view('Backend/Template/footer') ?> 
+
+<?= view('Backend/Template/footer') ?>

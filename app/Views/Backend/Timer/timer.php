@@ -17,12 +17,13 @@
                             <div class="timer-label">Timer Manual</div>
                         </div>
                         <div class="progress mb-3" style="height: 20px;">
-                            <div class="progress-bar" id="timer-progress" style="width: 0%"></div>
+                            <div class="progress-bar" id="timer-progress" style="width: 1%"></div>
                         </div>
+                        
                         <div class="mb-3">
                             <span class="badge bg-secondary" id="status-badge">Siap</span>
-                        </div>
-                        <div class="mb-3">
+                        <!-- </div>
+                        <div class="mb-3"> -->
                             <button class="btn btn-success btn-lg" id="start-btn" onclick="startTimer()">
                                 <i class="bi bi-play"></i> Mulai
                             </button>
@@ -32,10 +33,10 @@
                             <button class="btn btn-danger btn-lg" id="stop-btn" onclick="stopTimer()" style="display:none;">
                                 <i class="bi bi-stop"></i> Stop
                             </button>
-                            <a href="<?= base_url('timer') ?>" class="btn btn-secondary btn-lg">
-                                <i class="bi bi-arrow-left"></i> Kembali
-                            </a>
                         </div>
+                        <a href="<?= base_url('timer') ?>" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-arrow-left"></i> Kembali
+                        </a>
                         <div class="row">
                             <div class="col-md-6">
                                 <p><strong>Durasi:</strong> <?= $timer['duration'] ?> menit</p>

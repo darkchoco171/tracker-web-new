@@ -15,6 +15,7 @@
                             </div>
                         <?php endif; ?>
                         <form method="post" action="<?= isset($task) ? base_url('task/update/'.$task['task_id']) : base_url('task/store') ?>">
+                            <?= csrf_field() ?>
                             <div class="mb-3">
                                 <label for="title" class="form-label">Judul Tugas *</label>
                                 <input type="text" class="form-control" id="title" name="title" value="<?= isset($task) ? esc($task['title']) : '' ?>" required>

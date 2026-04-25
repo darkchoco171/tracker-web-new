@@ -2,80 +2,71 @@
 <?= view('Backend/Template/sidebar') ?>
 
 <div class="col-sm-9 col-sm-offset-3 col-lg-10 col-lg-offset-2 main">
+    <div class="row">
+        <ol class="breadcrumb">
+            <li><a href="<?= base_url('dashboard-index') ?>"><i class="bi bi-house"></i></a></li>
+            <li class="active">Daftar Tugas</li>
+        </ol>
+    </div>
+
     <div class="container-fluid py-4">
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h2 class="card-title mb-4"><i class="bi bi-list-task"></i> Daftar Tugas</h2>
-                        <a href="<?= base_url('task/create') ?>" class="btn btn-primary mb-3<?php if (!session('user_id')) echo ' btn-guest-login'; ?>">
-                            <i class="bi bi-plus-circle"></i> Tambah Tugas
-                        </a>
+                <div class="card shadow-sm border-0" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="m-0 fw-bold"><i class="bi bi-list-task text-primary"></i> Daftar Tugas</h2>
+                            <a href="<?= base_url('task/create') ?>" class="btn btn-primary rounded-pill px-4">
+                                <i class="bi bi-plus-lg"></i> Tambah Tugas
+                            </a>
+                        </div>
+
                         <?php if (session()->getFlashdata('success')): ?>
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <i class="bi bi-check-circle"></i> <?= session()->getFlashdata('success') ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
+                            <div class="alert alert-success border-0 shadow-sm mb-4"><?= session()->getFlashdata('success') ?></div>
                         <?php endif; ?>
-                        <?php if (session()->getFlashdata('error')): ?>
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <i class="bi bi-exclamation-triangle"></i> <?= session()->getFlashdata('error') ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        <?php endif; ?>
-                        <hr>
-                        <div class="row">
+
+                        <hr class="my-4" style="opacity: 0.1;">
+
+                        <div class="row g-4">
                             <?php if (empty($tasks)): ?>
-                                <div class="col-12 text-center text-muted py-5">
-                                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                                    <br><br>
-                                    Belum ada tugas.
-                                    <?php if (!session('user_id')): ?>
-                                        <br><small>Silakan login untuk membuat tugas.</small>
-                                    <?php endif; ?>
+                                <div class="col-12 text-center py-5">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="100" style="opacity: 0.5;">
+                                    <h4 class="text-muted mt-3">Belum ada tugas untuk hari ini.</h4>
+                                    <p class="text-secondary">Mulai fokus dengan menambah tugas baru!</p>
                                 </div>
                             <?php else: foreach ($tasks as $t): ?>
                                 <div class="col-md-6 col-lg-4">
-                                    <div class="task-card mb-3 p-3 border rounded">
-                                        <div class="task-title mb-2">
-                                            <strong><?= esc($t['title'] ?? '-') ?></strong>
+                                    <div class="task-card h-100 p-4 border rounded-4 shadow-sm position-relative <?= $t['completed'] ? 'task-done' : '' ?>">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <span class="badge rounded-pill bg-<?= ($t['priority'] === 'High') ? 'danger' : (($t['priority'] === 'Medium') ? 'warning' : 'info') ?>">
+                                                <?= $t['priority'] ?>
+                                            </span>
+                                            <span class="text-muted small">#<?= $t['task_id'] ?></span>
                                         </div>
-                                        <div class="task-meta mb-2 text-muted">
-                                            <small><i class="bi bi-tag"></i> Kategori: <?= esc($t['category'] ?? '-') ?></small><br>
-                                            <small><i class="bi bi-flag"></i> Prioritas: <span class="badge <?= ($t['priority'] ?? '') === 'high' ? 'bg-danger' : (($t['priority'] ?? '') === 'medium' ? 'bg-warning' : 'bg-success') ?> text-capitalize"> <?= ucfirst($t['priority'] ?? '-') ?> </span></small><br>
-                                            <small><i class="bi bi-calendar"></i> Deadline: <?= isset($t['deadline']) ? date('d-m-Y H:i', strtotime($t['deadline'])) : '-' ?></small>
+
+                                        <h4 class="fw-bold mb-2 text-dark"><?= esc($t['title']) ?></h4>
+                                        <p class="text-secondary small mb-3"><?= esc($t['description']) ?: 'Tidak ada deskripsi.' ?></p>
+
+                                        <div class="task-info mb-4">
+                                            <div class="mb-1 text-muted small"><i class="bi bi-tag-fill me-2"></i> <?= esc($t['category']) ?></div>
+                                            <div class="text-muted small"><i class="bi bi-calendar-event-fill me-2"></i> Deadline: <?= $t['deadline'] ? date('d M Y', strtotime($t['deadline'])) : '-' ?></div>
                                         </div>
-                                        <div class="task-status mb-2">
-                                            <?php
-                                            $statusClass = '';
-                                            $statusText = '';
-                                            if (isset($t['completed']) && $t['completed']) {
-                                                $statusClass = 'bg-success';
-                                                $statusText = 'Selesai';
-                                            } else {
-                                                $statusClass = 'bg-warning text-dark';
-                                                $statusText = 'Pending';
-                                            }
-                                            ?>
-                                            <span class="badge <?= $statusClass ?>">Status: <?= $statusText ?></span>
+
+                                        <div class="d-flex gap-2 pt-3 border-top">
+                                            <a href="<?= base_url('task/toggle/' . $t['task_id']) ?>" 
+                                               class="btn btn-sm <?= $t['completed'] ? 'btn-success' : 'btn-outline-secondary' ?> flex-grow-1 rounded-pill">
+                                                <i class="bi <?= $t['completed'] ? 'bi-check-circle-fill' : 'bi-circle' ?> me-1"></i>
+                                                <?= $t['completed'] ? 'Selesai' : 'Tandai Selesai' ?>
+                                            </a>
+                                            <a href="<?= base_url('task/edit/' . $t['task_id']) ?>" class="btn btn-sm btn-light rounded-circle shadow-sm">
+                                                <i class="bi bi-pencil text-warning"></i>
+                                            </a>
+                                            <a href="<?= base_url('task/delete/' . $t['task_id']) ?>" 
+                                               class="btn btn-sm btn-light rounded-circle shadow-sm" 
+                                               onclick="return confirm('Hapus tugas ini?')">
+                                                <i class="bi bi-trash text-danger"></i>
+                                            </a>
                                         </div>
-                                        <?php if (session('user_id')): ?>
-                                        <div class="task-actions mt-3">
-                                            <div class="btn-group" role="group">
-                                                <?php if (!empty($t['task_id'])): ?>
-                                                    <a href="<?= base_url('task/edit/' . $t['task_id']) ?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i> Edit</a>
-                                                    <?php if (isset($t['completed']) && $t['completed']): ?>
-                                                        <a href="<?= base_url('task/uncomplete/' . $t['task_id']) ?>" class="btn btn-sm btn-secondary" onclick="return confirm('Tandai tugas sebagai pending?')"><i class="bi bi-clock"></i> Pending</a>
-                                                    <?php else: ?>
-                                                        <a href="<?= base_url('task/complete/' . $t['task_id']) ?>" class="btn btn-sm btn-success" onclick="return confirm('Tandai tugas sebagai selesai?')"><i class="bi bi-check"></i> Selesai</a>
-                                                    <?php endif; ?>
-                                                    <a href="<?= base_url('task/delete/' . $t['task_id']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus tugas ini?')"><i class="bi bi-trash"></i> Hapus</a>
-                                                <?php else: ?>
-                                                    <span class="badge bg-secondary">ID tidak valid</span>
-                                                <?php endif; ?>
-                                            </div>
-                                        </div>
-                                        <?php endif; ?>
                                     </div>
                                 </div>
                             <?php endforeach; endif; ?>
@@ -88,40 +79,26 @@
 </div>
 
 <style>
-.task-card {
-    background: #fff;
-    transition: transform 0.2s;
-}
-.task-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-}
-.task-title {
-    color: #333;
-    font-size: 1.1rem;
-}
-.task-meta {
-    font-size: 0.9rem;
-    line-height: 1.4;
-}
-.task-status {
-    font-size: 0.85rem;
-}
-.task-actions {
-    border-top: 1px solid #eee;
-    padding-top: 10px;
-}
+    .task-card {
+        background: #ffffff;
+        transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+        border: 1px solid #f0f0f0 !important;
+    }
+    .task-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+        border-color: #0d6efd !important;
+    }
+    .task-done {
+        background-color: #f8fff9 !important;
+        border-color: #d1e7dd !important;
+        opacity: 0.8;
+    }
+    .task-done h4 {
+        text-decoration: line-through;
+        color: #6c757d !important;
+    }
+    .rounded-4 { border-radius: 1.25rem !important; }
 </style>
 
-<script>
-$(document).ready(function() {
-    <?php if (!session('user_id')): ?>
-    $('.btn-guest-login').click(function(e) {
-        e.preventDefault();
-        window.location.href = '/auth/login';
-    });
-    <?php endif; ?>
-});
-</script>
-
-<?= view('Backend/Template/footer') ?> 
+<?= view('Backend/Template/footer') ?>

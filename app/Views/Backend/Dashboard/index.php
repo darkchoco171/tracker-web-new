@@ -1,7 +1,26 @@
 <?= view('Backend/Template/header') ?>
 <?= view('Backend/Template/sidebar') ?>
 <div class="col-sm-9 col-sm-offset-3 col-lg-10 col-lg-offset-2 main">
-    <div class="container-fluid py-4">    
+    <div class="container-fluid py-4">
+        <?php if (session()->getFlashdata('success')): ?>
+            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 10px; background-color: #d1e7dd; color: #0f5132; padding: 15px; position: relative;">
+                <i class="bi bi-check-circle-fill me-2"></i> 
+                <?= session()->getFlashdata('success') ?>
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="position: absolute; right: 10px; top: 10px;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        <?php endif; ?>
+
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 10px; background-color: #f8d7da; color: #842029; padding: 15px;">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> 
+                <?= session()->getFlashdata('error') ?>
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        <?php endif; ?>    
         <div class="dashboard-header mb-4" style="background:none;box-shadow:none;border:none;padding:10px;margin-bottom:0;">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center" style="background:none;box-shadow:none;border:none;padding:0;">
                 <div style="color:#6c757d;font-size:1rem;font-weight:500;text-align:right;margin-bottom:0.5rem;background:none;border:none;box-shadow:none;"><?= strftime('%a, %d %b %Y', strtotime(date('Y-m-d'))) ?></div>
@@ -11,6 +30,11 @@
             <span class="welcome-title">Halo, <span><?= session('fullname') ?: (session('user_id') ? 'User' : 'User') ?></span>! Selamat Datang di Aplikasi Fokusin <span class="welcome-icon">🎉</span></span>
             <div class="welcome-subtitle mt-2">Kelola tugas, pomodoro, reminder, dan report Anda di sini</div>
         </div>
+        <?php if (!session('user_id')): ?>
+            <?php endif; ?>
+
+        <?php if (session('user_id')): ?>
+            <?php endif; ?>
         <div class="dashboard-header-custom mb-4">
             <div class="icon"><i class="bi bi-easel"></i></div>
             <div>
@@ -19,7 +43,7 @@
         </div>
         <?php if (!session('user_id')): ?>
         <div class="alert alert-warning mt-4" role="alert">
-            Anda harus <a href="<?= base_url('auth/login') ?>">login</a> atau <a href="<?= base_url('auth/register') ?>">daftar</a> untuk mengakses fitur tugas dan lainnya.
+            Anda harus <a href="<?= base_url('auth/login') ?>">login</a> atau <a href="<?= base_url('auth/register') ?>">register</a> untuk mengakses fitur tugas dan lainnya.
         </div>
         <div class="row g-4 mb-4">
             <div class="col-md-3">

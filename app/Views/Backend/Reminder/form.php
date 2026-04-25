@@ -1,77 +1,73 @@
 <?= view('Backend/Template/header') ?>
 <?= view('Backend/Template/sidebar') ?>
+
 <div class="col-sm-9 col-sm-offset-3 col-lg-10 col-lg-offset-2 main">
-    <div class="container py-4">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h2 class="card-title mb-4"><i class="bi bi-bell"></i> <?= isset($reminder) ? 'Edit' : 'Tambah' ?> Reminder</h2>
-                        
-                        <?php if (session()->getFlashdata('error')): ?>
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <i class="bi bi-exclamation-circle"></i> <?= session()->getFlashdata('error') ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <form method="post" action="<?= isset($reminder) ? base_url('reminder/update/'.$reminder['reminder_id']) : base_url('reminder/store') ?>">
-                            <div class="mb-3">
-                                <label for="title" class="form-label">Judul Reminder *</label>
-                                <input type="text" class="form-control" id="title" name="title" 
-                                       value="<?= isset($reminder) ? esc($reminder['title']) : '' ?>" 
-                                       placeholder="Contoh: Deadline Tugas Matematika" required>
-                                <div class="form-text">Berikan judul yang jelas untuk reminder ini</div>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="message" class="form-label">Pesan *</label>
-                                <textarea class="form-control" id="message" name="message" rows="3" 
-                                          placeholder="Tulis pesan reminder yang detail..." required><?= isset($reminder) ? esc($reminder['message'] ?? '') : '' ?></textarea>
-                                <div class="form-text">Tulis pesan yang akan diingatkan</div>
-                            </div>
-                            
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label for="reminder_date" class="form-label">Tanggal Reminder *</label>
-                                        <input type="date" class="form-control" id="reminder_date" name="reminder_date" 
-                                               value="<?= isset($reminder) ? $reminder['reminder_date'] : date('Y-m-d') ?>" required>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label for="reminder_time" class="form-label">Waktu Reminder *</label>
-                                        <input type="time" class="form-control" id="reminder_time" name="reminder_time" 
-                                               value="<?= isset($reminder) ? $reminder['reminder_time'] : '09:00' ?>" required>
-                                    </div>
+    <div class="row">
+        <ol class="breadcrumb">
+            <li><a href="<?= base_url('dashboard-index') ?>"><i class="bi bi-house"></i></a></li>
+            <li class="active">Setel Reminder</li>
+        </ol>
+    </div>
+
+    <div class="row" style="margin-top: 20px;">
+        <div class="col-md-8 col-md-offset-2">
+            <div class="panel panel-default" style="border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <div class="panel-heading">Setel Pengingat Baru</div>
+                <div class="panel-body">
+                    <form method="post" action="<?= base_url('reminder/store') ?>">
+                        <div class="form-group">
+                            <label class="fw-bold">Judul Reminder *</label>
+                            <input type="text" name="title" class="form-control" placeholder="Misal: Deadline Tugas Web" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="fw-bold">Tanggal *</label>
+                                    <input type="date" name="reminder_date" class="form-control" value="<?= date('Y-m-d') ?>" required>
                                 </div>
                             </div>
-                            
-                            <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-success">
-                                    <i class="bi bi-save"></i> <?= isset($reminder) ? 'Update' : 'Simpan' ?>
-                                </button>
-                                <a href="<?= base_url('reminder') ?>" class="btn btn-secondary">
-                                    <i class="bi bi-arrow-left"></i> Kembali
-                                </a>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="fw-bold">Waktu *</label>
+                                    <input type="time" name="reminder_time" class="form-control" value="09:00" required>
+                                </div>
                             </div>
-                        </form>
-                    </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="fw-bold">Pesan Pengingat *</label>
+                            <textarea name="message" class="form-control" rows="3" placeholder="Apa yang harus diingat?" required></textarea>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 20px;">
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save"></i> Simpan Pengingat</button>
+                            <a href="<?= base_url('reminder') ?>" class="btn btn-default">Batal</a>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<?= view('Backend/Template/footer') ?>
 <script>
-// Set minimum date to today
-document.getElementById('reminder_date').min = new Date().toISOString().split('T')[0];
+// Fungsi untuk cek reminder yang jatuh tempo setiap 1 menit
+function checkReminders() {
+    <?php if (session()->get('user_id')): ?>
+    // Logika: Bandingkan waktu sekarang dengan waktu reminder di halaman (atau via AJAX)
+    let now = new Date();
+    let currentTime = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    let currentDate = now.toISOString().split('T')[0];
 
-// Auto-set time to current time + 1 hour if creating new reminder
-<?php if (!isset($reminder)): ?>
-document.getElementById('reminder_time').value = new Date(Date.now() + 60*60*1000).toTimeString().slice(0,5);
-<?php endif; ?>
+    // Sederhananya, jika user sedang buka halaman list, kita beri notifikasi visual
+    $('.panel-default').each(function() {
+        let rDate = $(this).find('.bi-calendar-event').parent().text().trim().split('|')[0].trim();
+        // Kamu bisa kembangkan ini untuk memicu modal pop-up SweetAlert!
+    });
+    <?php endif; ?>
+}
+
+setInterval(checkReminders, 60000); // Cek tiap 60 detik
 </script>
-
-<?= view('Backend/Template/footer') ?> 

@@ -1,169 +1,60 @@
 <?= view('Backend/Template/header') ?>
 <?= view('Backend/Template/sidebar') ?>
+
 <div class="col-sm-9 col-sm-offset-3 col-lg-10 col-lg-offset-2 main">
-    <div class="container-fluid py-4">
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h2 class="card-title mb-4"><i class="bi bi-bell"></i> Daftar Reminder</h2>
-                        <a href="/reminder/create" class="btn btn-primary mb-3<?php if (!session('user_id')) echo ' btn-guest-login'; ?>"><i class="bi bi-plus-circle"></i> Tambah Reminder</a>
-                        
-                        <?php if (session()->getFlashdata('success')): ?>
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <i class="bi bi-check-circle"></i> <?= session()->getFlashdata('success') ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <?php if (session()->getFlashdata('error')): ?>
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <i class="bi bi-exclamation-circle"></i> <?= session()->getFlashdata('error') ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <hr>
-                        <div class="row">
-                            <?php if (!empty($reminders)): foreach ($reminders as $r): ?>
-                                <div class="col-md-6 col-lg-4">
-                                    <div class="reminder-card mb-3 p-3 border rounded">
-                                        <div class="reminder-title mb-2">
-                                            <strong><?= esc($r['title'] ?? 'Reminder') ?></strong>
-                                        </div>
-                                        <div class="reminder-message mb-2 text-muted">
-                                            <?= esc($r['message'] ?? 'Tidak ada pesan') ?>
-                                        </div>
-                                        <div class="reminder-meta mb-2">
-                                            <small>
-                                                <i class="bi bi-calendar"></i> 
-                                                <?php
-                                                // Handle both old and new date formats
-                                                $dateStr = '';
-                                                if (!empty($r['reminder_date']) && $r['reminder_date'] != '0000-00-00') {
-                                                    $dateStr = date('d/m/Y', strtotime($r['reminder_date']));
-                                                } elseif (!empty($r['remind_at']) && $r['remind_at'] != '0000-00-00 00:00:00') {
-                                                    $dateStr = date('d/m/Y', strtotime($r['remind_at']));
-                                                } else {
-                                                    $dateStr = 'Tanggal tidak valid';
-                                                }
-                                                echo $dateStr;
-                                                ?>
-                                            </small>
-                                            <br>
-                                            <small>
-                                                <i class="bi bi-clock"></i> 
-                                                <?php
-                                                // Handle both old and new time formats
-                                                $timeStr = '';
-                                                if (!empty($r['reminder_time']) && $r['reminder_time'] != '00:00:00') {
-                                                    $timeStr = date('H:i', strtotime($r['reminder_time']));
-                                                } elseif (!empty($r['remind_at']) && $r['remind_at'] != '0000-00-00 00:00:00') {
-                                                    $timeStr = date('H:i', strtotime($r['remind_at']));
-                                                } else {
-                                                    $timeStr = 'Waktu tidak valid';
-                                                }
-                                                echo $timeStr;
-                                                ?>
-                                            </small>
-                                        </div>
-                                        <div class="reminder-status mb-2">
-                                            <?php
-                                            $now = new DateTime();
-                                            $reminderDateTime = null;
-                                            
-                                            // Try to create DateTime from available fields
-                                            if (!empty($r['reminder_date']) && $r['reminder_date'] != '0000-00-00' && 
-                                                !empty($r['reminder_time']) && $r['reminder_time'] != '00:00:00') {
-                                                $reminderDateTime = DateTime::createFromFormat('Y-m-d H:i:s', $r['reminder_date'] . ' ' . $r['reminder_time']);
-                                            } elseif (!empty($r['remind_at']) && $r['remind_at'] != '0000-00-00 00:00:00') {
-                                                $reminderDateTime = DateTime::createFromFormat('Y-m-d H:i:s', $r['remind_at']);
-                                            }
-                                            
-                                            if ($r['is_sent'] ?? false) {
-                                                echo '<span class="badge bg-success">Terkirim</span>';
-                                            } elseif ($reminderDateTime && $reminderDateTime < $now) {
-                                                echo '<span class="badge bg-danger">Terlewat</span>';
-                                            } else {
-                                                echo '<span class="badge bg-warning">Menunggu</span>';
-                                            }
-                                            ?>
-                                        </div>
-                                        <?php if (session('user_id')): ?>
-                                        <div class="reminder-actions mt-3">
-                                            <?php if (!empty($r['reminder_id'])): ?>
-                                                <a href="/reminder/edit/<?= $r['reminder_id'] ?>" class="btn btn-sm btn-warning me-1" title="Edit">
-                                                    <i class="bi bi-pencil-square"></i> Edit
-                                                </a>
-                                                <a href="/reminder/delete/<?= $r['reminder_id'] ?>" class="btn btn-sm btn-danger" 
-                                                   onclick="return confirm('Yakin ingin menghapus reminder ini?')" title="Hapus">
-                                                    <i class="bi bi-trash"></i> Hapus
-                                                </a>
-                                            <?php else: ?>
-                                                <span class="text-muted small">ID tidak valid</span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; else: ?>
-                                <div class="col-12 text-center text-muted py-5">
-                                    <i class="bi bi-bell" style="font-size: 3rem;"></i>
-                                    <br><br>
-                                    Belum ada reminder yang dibuat.
-                                    <?php if (!session('user_id')): ?>
-                                        <br><small>Silakan login untuk membuat reminder.</small>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endif; ?>
+    <div class="row">
+        <ol class="breadcrumb">
+            <li><a href="<?= base_url('dashboard-index') ?>"><i class="bi bi-house"></i></a></li>
+            <li class="active">Reminder</li>
+        </ol>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <h1 class="page-header"><i class="bi bi-bell"></i> Pengingat Tugas</h1>
+            <a href="<?= base_url('reminder/create') ?>" class="btn btn-primary mb-4" style="margin-bottom: 20px;">
+                <i class="bi bi-plus"></i> Tambah Pengingat
+            </a>
+        </div>
+    </div>
+
+    <?php if (session()->getFlashdata('success')): ?>
+        <div class="alert alert-success border-0 shadow-sm"><?= session()->getFlashdata('success') ?></div>
+    <?php endif; ?>
+
+    <div class="row">
+        <?php if (empty($reminders)): ?>
+            <div class="col-md-12 text-center" style="margin-top: 80px; margin-bottom: 50px;">
+                <img src="Assets/img/reminder.png" width="100" style="opacity: 0.5; margin-bottom: 20px;">
+                <h2 style="color: #94a3b8; font-weight: 500; font-size: 2.4rem;">Belum ada pengingat.</h2>
+                <p style="color: #cbd5e1; font-size: 1.8rem;">Jangan biarkan tugasmu terlewatkan!</p>
+            </div>
+        <?php else: foreach ($reminders as $r): ?>
+            <div class="col-md-4 mb-4">
+                <div class="panel panel-default shadow-sm" style="border-radius: 15px; border-left: 5px solid #f39c12; background: #fff;">
+                    <div class="panel-body">
+                        <div class="pull-right">
+                            <span class="badge <?= $r['is_sent'] ? 'bg-success' : 'bg-warning' ?>" style="padding: 5px 10px;">
+                                <?= $r['is_sent'] ? 'Terkirim' : 'Menunggu' ?>
+                            </span>
+                        </div>
+                        <h4 class="fw-bold" style="margin-top: 0; color: #333;"><?= esc($r['title']) ?></h4>
+                        <p class="text-danger small fw-bold" style="margin-bottom: 5px;">
+                            <i class="bi bi-calendar-event"></i> <?= date('d M Y', strtotime($r['reminder_date'])) ?> | 
+                            <i class="bi bi-clock"></i> <?= date('H:i', strtotime($r['reminder_time'])) ?>
+                        </p>
+                        <p class="text-muted small"><?= esc($r['message']) ?></p>
+                        <hr style="margin: 10px 0;">
+                        <div class="d-flex justify-content-end">
+                            <a href="<?= base_url('reminder/delete/'.$r['reminder_id']) ?>" class="btn btn-sm btn-link text-danger" onclick="return confirm('Hapus pengingat ini?')" style="text-decoration: none;">
+                                <i class="bi bi-trash"></i> Hapus
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        <?php endforeach; endif; ?>
     </div>
 </div>
 
-<style>
-.reminder-card {
-    background: #fff;
-    transition: transform 0.2s;
-}
-
-.reminder-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-}
-
-.reminder-title {
-    color: #333;
-    font-size: 1.1rem;
-}
-
-.reminder-message {
-    font-size: 0.9rem;
-    line-height: 1.4;
-}
-
-.reminder-meta {
-    font-size: 0.8rem;
-}
-
-.reminder-actions {
-    border-top: 1px solid #eee;
-    padding-top: 10px;
-}
-</style>
-
-<script>
-$(document).ready(function() {
-    <?php if (!session('user_id')): ?>
-    $('.btn-guest-login').click(function(e) {
-        e.preventDefault();
-        window.location.href = '/auth/login';
-    });
-    <?php endif; ?>
-});
-</script>
-
-<?= view('Backend/Template/footer') ?> 
+<?= view('Backend/Template/footer') ?>

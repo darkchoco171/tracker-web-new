@@ -28,34 +28,31 @@ $routes->post('task/update/(:any)', 'Task::update/$1');
 $routes->get('task/delete/(:any)', 'Task::delete/$1');
 $routes->get('task/complete/(:any)', 'Task::complete/$1');
 $routes->get('task/uncomplete/(:any)', 'Task::uncomplete/$1');
+$routes->get('task/toggle/(:any)', 'Task::toggle/$1');
 
 //Routes Pomodoro
 $routes->get('pomodoro', 'Pomodoro::index');
 $routes->get('pomodoro/create', 'Pomodoro::create');
 $routes->post('pomodoro/store', 'Pomodoro::store');
+$routes->get('pomodoro/delete/(:any)', 'Pomodoro::delete/$1');
+// Rute utama Timer (Bisa menerima ID 'guest' atau ID 'POM-xxxx')
+$routes->get('pomodoro/timer/(:any)', 'Pomodoro::timer/$1');
+// Pintu utama untuk update progres dari JavaScript ke Database
 $routes->get('pomodoro/edit/(:any)', 'Pomodoro::edit/$1');
 $routes->post('pomodoro/update/(:any)', 'Pomodoro::update/$1');
-$routes->get('pomodoro/delete/(:any)', 'Pomodoro::delete/$1');
-$routes->get('pomodoro/start/(:any)', 'Pomodoro::start/$1');
-$routes->get('pomodoro/pause/(:any)', 'Pomodoro::pause/$1');
-$routes->get('pomodoro/resume/(:any)', 'Pomodoro::resume/$1');
-$routes->get('pomodoro/complete/(:any)', 'Pomodoro::complete/$1');
-$routes->get('pomodoro/timer/(:any)', 'Pomodoro::timer/$1');
-$routes->post('pomodoro/update-timer', 'Pomodoro::updateTimer');
-$routes->post('pomodoro/complete-ajax/(:any)', 'Pomodoro::completeAjax/$1');
 
 //Routes PomodoroGuest
-$routes->get('pomodoro-guest', 'PomodoroGuest::index');
-$routes->get('pomodoro-guest/create', 'PomodoroGuest::create');
-$routes->post('pomodoro-guest/store', 'PomodoroGuest::store');
-$routes->get('pomodoro-guest/edit/(:any)', 'PomodoroGuest::edit/$1');
-$routes->post('pomodoro-guest/update/(:any)', 'PomodoroGuest::update/$1');
-$routes->get('pomodoro-guest/delete/(:any)', 'PomodoroGuest::delete/$1');
-$routes->get('pomodoro-guest/start/(:any)', 'PomodoroGuest::start/$1');
-$routes->get('pomodoro-guest/pause/(:any)', 'PomodoroGuest::pause/$1');
-$routes->get('pomodoro-guest/resume/(:any)', 'PomodoroGuest::resume/$1');
-$routes->get('pomodoro-guest/complete/(:any)', 'PomodoroGuest::complete/$1');
-$routes->get('pomodoro-guest/timer/(:any)', 'PomodoroGuest::timer/$1');
+// $routes->get('pomodoro-guest', 'PomodoroGuest::index');
+// $routes->get('pomodoro-guest/create', 'PomodoroGuest::create');
+// $routes->post('pomodoro-guest/store', 'PomodoroGuest::store');
+// $routes->get('pomodoro-guest/edit/(:any)', 'PomodoroGuest::edit/$1');
+// $routes->post('pomodoro-guest/update/(:any)', 'PomodoroGuest::update/$1');
+// $routes->get('pomodoro-guest/delete/(:any)', 'PomodoroGuest::delete/$1');
+// $routes->get('pomodoro-guest/start/(:any)', 'PomodoroGuest::start/$1');
+// $routes->get('pomodoro-guest/pause/(:any)', 'PomodoroGuest::pause/$1');
+// $routes->get('pomodoro-guest/resume/(:any)', 'PomodoroGuest::resume/$1');
+// $routes->get('pomodoro-guest/complete/(:any)', 'PomodoroGuest::complete/$1');
+// $routes->get('pomodoro-guest/timer/(:any)', 'PomodoroGuest::timer/$1');
 
 //Routes reminder
 $routes->get('reminder', 'Reminder::index');
